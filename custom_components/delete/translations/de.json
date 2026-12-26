@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Delete einrichten",
+        "description": "Fügt die Aktionen delete.file und delete.files_in_folder hinzu. Gelöschte Dateien können nicht wiederhergestellt werden."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Bereits eingerichtet. Es ist nur ein Eintrag möglich."
+    }
+  }
+}
