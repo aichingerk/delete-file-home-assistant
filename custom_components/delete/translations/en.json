@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up Delete",
+        "description": "Adds the actions delete.file and delete.files_in_folder. Deleted files cannot be restored."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Already configured. Only one entry is possible."
+    }
+  }
+}

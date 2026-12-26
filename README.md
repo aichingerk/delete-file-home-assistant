@@ -7,16 +7,20 @@ Delete file service for Home Assistant. For example delete snapshots. Warnings a
 - **Home Assistant runs custom components not as `root` and thus permissions towards files and folders must be checked manually as component cannot change to the user with higher privilidges.**
 - **Integration should delete data only within specified parameters so removal of unwanted files is users responsibility (correct specification of names).**
 
-## Integration installation
-In `/config` folder create `custom_components` folder and load source files folder `delete` in it. In 'configuration.yaml' include:
-```
-delete:
-```
-Order of actions:
-- Copy data to `custom_components`;
-- Restart Home Assistant to find the component;
-- Include data in `configuration.yaml`;
-- Restart Home Asistant to see new services.
+## Installation
+### HACS / Marketplace
+- If the original version is installed, remove it there first. Both use the same folder `delete`. Automations can stay as they are;
+- Add `https://github.com/aichingerk/delete-file-home-assistant` as a custom repository with the category `Integration` and download it;
+- Restart Home Assistant.
+
+### Manual
+- Copy the folder `custom_components/delete` to `/config/custom_components/delete`;
+- Restart Home Assistant.
+
+### Setup
+Go to `Settings` > `Devices & services` > `Add integration` and select `Delete`.
+
+If `delete:` is already in `configuration.yaml`, the integration is added automatically at the next start. The line can be removed afterwards.
 
 ## Services
 ### Service: delete.file
@@ -45,7 +49,7 @@ data:
 - `except_files` is list of files that are not allowed to be deleted. Note: file names and extensions must match exactly, they are case sensitive. It is an optional attribute.
 - `scan_subfolders` Indicates if subfolders to be scanned (default is `false`). It is an optional attribute.
 - `remove_subfolders` Indicates if empty subfolders to be deleted (default is `false`). It is an optional attribute.
-- `size` Indicates maximum folder size to be kept in Megabytes (value 0 disables this functionality). After checking last modification time additional check is made towards folder size. If it exceeds the specified value, then files are deleted even if specified time has not been exceeded. Files are deleted starting from the oldest file until the condition is met. It is an optional attribute.
+- `size` Indicates maximum folder size to be kept in Megabytes (value 0 disables this functionality). After checking last modification time additional check is made towards folder size. If it exceeds the specified value, then files are deleted even if specified time has not been exceeded. Files are deleted starting from the oldest file until the condition is met. Files in subfolders are only counted if `scan_subfolders` is `true`. It is an optional attribute.
 - `no_warn` indicates if warnings are generated (default is `false` meaning warnings are included in the log).
 
 #### Example 1
