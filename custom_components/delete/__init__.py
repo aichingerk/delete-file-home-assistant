@@ -4,7 +4,6 @@ import logging
 
 import voluptuous as vol
 import homeassistant.helpers.config_validation as cv
-from homeassistant.config_entries import SOURCE_IMPORT
 
 ATTR_FILE = "file"
 ATTR_FOLDER = "folder"
@@ -48,24 +47,18 @@ DELETE_FILES_SCHEMA = vol.Schema(
     extra=vol.ALLOW_EXTRA
 )
 
-# "delete:" in configuration.yaml takes no options
-CONFIG_SCHEMA = cv.empty_config_schema(DOMAIN)
-
 _LOGGER = logging.getLogger(__name__)
 
-async def async_setup(hass, config):
+def setup(hass, config):
     """Set up is called when Home Assistant is loading our component."""
     
     def _rem_file(path, no_warn=False):
-        """Delete a file and return True if it was deleted."""
         try:
             os.remove(path)
             if not no_warn:
                 _LOGGER.warning("Deleted file {}".format(path))
-            return True
         except Exception as ex:
             _LOGGER.error("File {} could not be deleted due to error (probably permission): {}".format(path, ex))
-            return False
     
     def _rem_folder(path, error=False, no_warn=False):
         try:
@@ -137,19 +130,13 @@ async def async_setup(hass, config):
             
                 for file in instance_files:
 
+                    file_path = os.path.join(instance_path, file)
+                    file_size = os.stat(file_path).st_size /1024 / 1024
+                    file_time = os.stat(file_path).st_mtime
+                    total_size += file_size
+
                     if not subfolders and instance_path != folder_path:
                         continue
-
-                    file_path = os.path.join(instance_path, file)
-                    try:
-                        file_stat = os.stat(file_path)
-                    except OSError as ex:
-                        # For example a broken symlink or a file removed in the meantime
-                        _LOGGER.info("File {} is skipped as it cannot be read: {}".format(file_path, ex))
-                        continue
-                    file_size = file_stat.st_size / 1024 / 1024
-                    file_time = file_stat.st_mtime
-                    total_size += file_size
 
                     remove_file = True
                     if only_extensions != []:
@@ -168,8 +155,8 @@ async def async_setup(hass, config):
                             remove_file = False
                     if remove_file:
                         if file_time < now - folder_time:
-                            if _rem_file(file_path, no_warn=no_warnings):
-                                total_size -= file_size
+                            total_size -= file_size
+                            _rem_file(file_path, no_warn=no_warnings)
                         else:
                             # Store potential candidates for removal
                             file_sizes_dict[file_path] = file_size
@@ -188,33 +175,15 @@ async def async_setup(hass, config):
                 for file_path in oldest_to_newest_files:
                     if total_size <= wanted_max_folder_size:
                         break
-                    if _rem_file(file_path, no_warn=no_warnings):
-                        total_size -= file_sizes_dict[file_path]
+                    total_size -= file_sizes_dict[file_path]
+                    _rem_file(file_path, no_warn=no_warnings)
                 _LOGGER.info("Folder {} final size is {} Mb".format(folder_path, total_size))
 
         else:
             _LOGGER.error("{} is not recognized as a folder".format(folder_path))
             raise Exception("{} is not recognized as a folder".format(folder_path))
         
-    # The handlers are not async, so Home Assistant runs them outside of the event loop
-    hass.services.async_register(DOMAIN, SERVICE_FILE, handle_delete_file, schema=DELETE_FILE_SCHEMA)
-    hass.services.async_register(DOMAIN, SERVICE_FOLDER, handle_delete_files_in_folder, schema=DELETE_FILES_SCHEMA)
-
-    # Existing installations with "delete:" in configuration.yaml get their UI entry automatically
-    if DOMAIN in config:
-        hass.async_create_task(
-            hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_IMPORT}, data={})
-        )
-
+    hass.services.register(DOMAIN, SERVICE_FILE, handle_delete_file, schema=DELETE_FILE_SCHEMA)
+    hass.services.register(DOMAIN, SERVICE_FOLDER, handle_delete_files_in_folder, schema=DELETE_FILES_SCHEMA)
     # Return boolean to indicate that initialization was successful.
-    return True
-
-
-async def async_setup_entry(hass, entry):
-    """Set up from the UI. The actions are already registered in async_setup."""
-    return True
-
-
-async def async_unload_entry(hass, entry):
-    """Unload the UI entry. Nothing to clean up."""
     return True

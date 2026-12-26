@@ -1,17 +1,10 @@
 {
   "domain": "delete",
   "name": "Delete",
-  "codeowners": [
-    "@chomupashchuk",
-    "@aichingerk"
-  ],
-  "config_flow": true,
-  "dependencies": [],
-  "documentation": "https://github.com/aichingerk/delete-file-home-assistant",
-  "integration_type": "service",
-  "iot_class": "calculated",
-  "issue_tracker": "https://github.com/aichingerk/delete-file-home-assistant/issues",
+  "documentation": "https://github.com/chomupashchuk/delete-file-home-assistant",
   "requirements": [],
-  "single_config_entry": true,
-  "version": "2.0.0b1"
+  "dependencies": [],
+  "codeowners": ["@chomupashchuk"],
+  "version": "1.9",
+  "issue_tracker": "https://github.com/chomupashchuk/delete-file-home-assistant/issues"
 }
